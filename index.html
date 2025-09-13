@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Mania</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        .page-content {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .section-header {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #334155;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            margin: 2rem;
+        }
+        .angle-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+        .angle-line {
+            stroke: #4f46e5;
+            stroke-width: 4;
+            animation: drawLine 1s ease-out forwards;
+        }
+        .angle-arc {
+            stroke: #f87171;
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            animation: drawArc 1.5s ease-out 1s forwards;
+        }
+        .angle-label {
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        .angle-text-container {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        @keyframes drawArc {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header & Navigation -->
+    <header class="bg-blue-600 shadow-lg text-white p-6 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold tracking-wide">
+                <a href="#" class="hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('home')">Math Mania</a>
+            </h1>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-6">
+                    <li><a href="#multiplication" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('multiplication')">Multiplication</a></li>
+                    <li><a href="#multiplication-game" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('multiplicationGame')">Multiplication Game</a></li>
+                    <li><a href="#division" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('division')">Division</a></li>
+                    <li><a href="#long-division" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('longDivision')">Long Division</a></li>
+                    <li><a href="#order-of-ops" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('orderOfOps')">Order of Operations</a></li>
+                    <li><a href="#geometry" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('geometry')">Geometry</a></li>
+                    <li><a href="#algebra" class="text-lg hover:text-yellow-300 transition-colors duration-300" onclick="renderPage('algebra')">Algebra</a></li>
+                </ul>
+            </nav>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white focus:outline-none">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700 mt-4 rounded-lg shadow-lg">
+            <ul class="flex flex-col space-y-4 p-4">
+                <li><a href="#multiplication" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('multiplication')">Multiplication</a></li>
+                <li><a href="#multiplication-game" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('multiplicationGame')">Multiplication Game</a></li>
+                <li><a href="#division" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('division')">Division</a></li>
+                <li><a href="#long-division" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('longDivision')">Long Division</a></li>
+                <li><a href="#order-of-ops" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('orderOfOps')">Order of Operations</a></li>
+                <li><a href="#geometry" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('geometry')">Geometry</a></li>
+                <li><a href="#algebra" class="block py-2 px-4 rounded-lg text-white hover:bg-blue-600 transition-colors duration-300" onclick="renderPage('algebra')">Algebra</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="content-container" class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Content will be injected here by JavaScript -->
+    </main>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                // Close mobile menu after clicking a link
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // --- Content Pages ---
+        const pages = {
+            home: `
+                <section class="text-center my-12 p-6 bg-gradient-to-r from-blue-100 to-purple-100 rounded-3xl shadow-xl page-content">
+                    <h2 class="text-4xl sm:text-5xl font-extrabold text-blue-800 leading-tight">Welcome to Math Mania!</h2>
+                    <p class="mt-4 text-xl text-gray-700 max-w-2xl mx-auto">Your fun and easy guide to mastering math. Use the navigation to start learning!</p>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">This site was made by Mr. Abdalrahman Alshabtat for the wonderful student Sandra Alsaraf.</p>
+                </section>
+            `,
+            multiplication: `
+                <section id="multiplication" class="card page-content">
+                    <h2 class="section-header">Multiplication Table & Quiz</h2>
+                    <p class="text-center text-lg text-gray-600 mb-6">Enter a number to generate its multiplication table or try the quiz!</p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
+                        <input type="number" id="multiplication-input" class="w-full sm:w-auto p-3 text-lg border-2 border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="Enter a number">
+                        <button onclick="generateMultiplicationTable()" class="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition-colors duration-300">Generate Table</button>
+                    </div>
+                    <div id="multiplication-output" class="mt-8 text-center text-xl font-mono text-gray-800"></div>
+                    <hr class="my-8 border-gray-200">
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <h3 class="text-2xl font-bold text-center mb-4">Multiplication Quiz</h3>
+                    <div id="multiplication-quiz" class="flex flex-col items-center">
+                        <div id="quiz-question" class="text-3xl font-bold text-gray-700 mb-4"></div>
+                        <input type="number" id="quiz-answer" class="w-full sm:w-1/2 p-3 text-center text-lg border-2 border-purple-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-shadow mb-4" placeholder="Your Answer">
+                        <div id="quiz-feedback" class="text-lg font-semibold mb-4"></div>
+                        <button onclick="checkMultiplicationAnswer()" class="w-full sm:w-auto px-6 py-3 bg-purple-500 text-white font-bold rounded-xl shadow-lg hover:bg-purple-700 transition-colors duration-300">Submit</button>
+                    </div>
+                </section>
+            `,
+            multiplicationGame: `
+                <section id="multiplication-game" class="card page-content text-center">
+                    <h2 class="section-header">Multiplication Game</h2>
+                    <p class="text-lg text-gray-600 mb-6">How many multiplication questions can you answer in 60 seconds?</p>
+                    <div class="flex justify-center items-center space-x-8 mb-8">
+                        <div class="text-xl font-bold text-gray-800">Score: <span id="game-score" class="text-green-600">0</span></div>
+                        <div class="text-xl font-bold text-gray-800">Time: <span id="game-timer" class="text-red-600">60</span>s</div>
+                    </div>
+                    <div id="game-area" class="space-y-4">
+                        <div id="game-question" class="text-4xl font-extrabold text-blue-800"></div>
+                        <input type="number" id="game-answer" class="w-full sm:w-1/2 p-4 text-center text-2xl border-4 border-blue-400 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-600 transition-shadow" placeholder="Answer here">
+                        <div id="game-feedback" class="text-lg font-semibold h-6"></div>
+                        <button id="start-game-btn" onclick="startGame()" class="w-full sm:w-auto px-8 py-4 bg-yellow-500 text-white font-bold text-xl rounded-xl shadow-lg hover:bg-yellow-600 transition-colors duration-300">Start Game</button>
+                    </div>
+                </section>
+            `,
+            division: `
+                <section id="division" class="card page-content">
+                    <h2 class="section-header">Division Calculator & Quiz</h2>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <p class="text-center text-lg text-gray-600 mb-6">Divide two numbers to see the result.</p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
+                        <input type="number" id="numerator-input" class="w-full sm:w-auto p-3 text-lg border-2 border-green-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow" placeholder="Numerator">
+                        <span class="text-3xl font-bold text-gray-500">÷</span>
+                        <input type="number" id="denominator-input" class="w-full sm:w-auto p-3 text-lg border-2 border-green-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow" placeholder="Denominator">
+                        <button onclick="performDivision()" class="w-full sm:w-auto px-6 py-3 bg-green-500 text-white font-bold rounded-xl shadow-lg hover:bg-green-700 transition-colors duration-300">Calculate</button>
+                    </div>
+                    <div id="division-output" class="mt-8 text-center text-xl font-mono text-gray-800"></div>
+                    <hr class="my-8 border-gray-200">
+                    <h3 class="text-2xl font-bold text-center mb-4">Division Quiz</h3>
+                    <div id="division-quiz" class="flex flex-col items-center">
+                        <div id="div-quiz-question" class="text-3xl font-bold text-gray-700 mb-4"></div>
+                        <input type="number" id="div-quiz-answer" class="w-full sm:w-1/2 p-3 text-center text-lg border-2 border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 transition-shadow mb-4" placeholder="Your Answer">
+                        <div id="div-quiz-feedback" class="text-lg font-semibold mb-4"></div>
+                        <button onclick="checkDivisionAnswer()" class="w-full sm:w-auto px-6 py-3 bg-teal-500 text-white font-bold rounded-xl shadow-lg hover:bg-teal-700 transition-colors duration-300">Submit</button>
+                    </div>
+                </section>
+            `,
+            longDivision: `
+                <section id="long-division" class="card page-content">
+                    <h2 class="section-header">How to Do Long Division</h2>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <p class="text-lg text-gray-600 mb-6">Long division can seem tricky, but it's just a series of steps. Let's break it down using the example: $252 \\div 4$.</p>
+                    <div class="bg-purple-50 p-6 rounded-2xl shadow-inner">
+                        <ol class="space-y-6 list-decimal list-inside text-lg">
+                            <li>
+                                <div class="flex items-start">
+                                    <span class="font-bold text-xl mr-2">Step 1: Divide.</span>
+                                    <p>Divide the first digit of the dividend (2) by the divisor (4). Since $2 < 4$, we take the first two digits (25). How many times does 4 go into 25? $4 \\times 6 = 24$, so the answer is 6. Write 6 above the 5 in the dividend.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="flex items-start">
+                                    <span class="font-bold text-xl mr-2">Step 2: Multiply.</span>
+                                    <p>Multiply the number you just wrote (6) by the divisor (4). $6 \\times 4 = 24$. Write 24 below the 25.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="flex items-start">
+                                    <span class="font-bold text-xl mr-2">Step 3: Subtract.</span>
+                                    <p>Subtract the number you just wrote (24) from the two digits above it (25). $25 - 24 = 1$. Write 1 below the line.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="flex items-start">
+                                    <span class="font-bold text-xl mr-2">Step 4: Bring Down.</span>
+                                    <p>Bring down the next digit of the dividend (2) next to the 1. You now have the number 12.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="flex items-start">
+                                    <span class="font-bold text-xl mr-2">Step 5: Repeat.</span>
+                                    <p>Now, repeat the steps! How many times does 4 go into 12? $4 \\times 3 = 12$. Write 3 next to the 6 above the dividend. Multiply $3 \\times 4 = 12$. Subtract $12 - 12 = 0$. Since there are no more digits to bring down, the answer is 63.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+            `,
+            orderOfOps: `
+                <section id="order-of-ops" class="card page-content">
+                    <h2 class="section-header">Order of Operations (PEMDAS)</h2>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <p class="text-center text-lg text-gray-600 mb-6">Always remember the order! <span class="font-bold text-blue-500">P</span>arentheses, <span class="font-bold text-blue-500">E</span>xponents, <span class="font-bold text-blue-500">M</span>ultiplication & <span class="font-bold text-blue-500">D</span>ivision (from left to right), <span class="font-bold text-blue-500">A</span>ddition & <span class="font-bold text-blue-500">S</span>ubtraction (from left to right).</p>
+                    <div class="text-center mb-6">
+                        <p class="text-2xl font-bold text-gray-700">Let's solve: $10 + (2 \\times 3^2 - 4) \\div 2$</p>
+                        <div id="order-of-ops-steps" class="mt-6 text-left max-w-xl mx-auto space-y-4"></div>
+                        <button onclick="nextStep()" class="mt-8 px-6 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg hover:bg-red-700 transition-colors duration-300">Show Next Step</button>
+                        <button onclick="resetSteps()" class="mt-8 ml-4 px-6 py-3 bg-gray-400 text-white font-bold rounded-xl shadow-lg hover:bg-gray-600 transition-colors duration-300">Reset</button>
+                    </div>
+                </section>
+            `,
+            geometry: `
+                <section id="geometry" class="card page-content">
+                    <h2 class="section-header">Geometry Basics</h2>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <p class="text-center text-lg text-gray-600 mb-6">Geometry is all about shapes and their properties.</p>
+                    
+                    <div class="bg-blue-50 p-6 rounded-2xl shadow-inner mb-8">
+                        <h3 class="text-2xl font-bold text-blue-800 mb-4">Lines, Rays, and Segments</h3>
+                        <p class="text-lg text-gray-700">A <span class="font-bold">line</span> goes on forever in both directions. A <span class="font-bold">line segment</span> is part of a line with two endpoints. A <span class="font-bold">ray</span> has one endpoint and goes on forever in one direction.</p>
+                        <div class="flex justify-center items-center space-x-8 mt-4">
+                            <svg width="200" height="50">
+                                <line x1="10" y1="25" x2="190" y2="25" stroke="black" stroke-width="2" />
+                                <circle cx="10" cy="25" r="4" fill="black" />
+                                <circle cx="190" cy="25" r="4" fill="black" />
+                                <text x="100" y="45" text-anchor="middle">Line Segment</text>
+                            </svg>
+                            <svg width="200" height="50">
+                                <line x1="10" y1="25" x2="190" y2="25" stroke="black" stroke-width="2" />
+                                <polygon points="195,25 185,20 185,30" fill="black" />
+                                <text x="100" y="45" text-anchor="middle">Ray</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="bg-pink-50 p-6 rounded-2xl shadow-inner mb-8">
+                        <h3 class="text-2xl font-bold text-pink-800 mb-4">Angles & Types of Angles</h3>
+                        <p class="text-lg text-gray-700">An angle is formed when two rays meet at a common point called a vertex.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-6">
+                            <div class="flex flex-col items-center">
+                                <div class="angle-container">
+                                    <svg viewBox="0 0 100 100" class="absolute inset-0">
+                                        <path d="M50 50 L50 10 Q50 10 90 50 L50 50 Z" fill="#ec4899" opacity="0.2" />
+                                        <line x1="50" y1="50" x2="50" y2="10" stroke="#ec4899" stroke-width="3" />
+                                        <line x1="50" y1="50" x2="90" y2="50" stroke="#ec4899" stroke-width="3" />
+                                        <rect x="45" y="45" width="10" height="10" fill="#ec4899" />
+                                    </svg>
+                                </div>
+                                <h4 class="text-xl font-semibold mt-4 text-center">Right Angle ($90^{\\circ}$)</h4>
+                                <p class="text-sm text-gray-600 text-center">An angle that measures exactly 90 degrees.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="angle-container">
+                                    <svg viewBox="0 0 100 100" class="absolute inset-0">
+                                        <path d="M50 50 L50 10 Q50 10 90 50 L50 50 Z" fill="#facc15" opacity="0.2" />
+                                        <line x1="50" y1="50" x2="50" y2="10" stroke="#facc15" stroke-width="3" />
+                                        <line x1="50" y1="50" x2="80" y2="80" stroke="#facc15" stroke-width="3" />
+                                        <path d="M50 50 A 40 40 0 0 1 80 80" stroke="#facc15" stroke-width="2" fill="none" />
+                                    </svg>
+                                </div>
+                                <h4 class="text-xl font-semibold mt-4 text-center">Acute Angle (<$90^{\\circ}$)</h4>
+                                <p class="text-sm text-gray-600 text-center">An angle that measures less than 90 degrees.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="angle-container">
+                                    <svg viewBox="0 0 100 100" class="absolute inset-0">
+                                        <path d="M50 50 L50 10 Q50 10 10 50 L50 50 Z" fill="#38bdf8" opacity="0.2" />
+                                        <line x1="50" y1="50" x2="50" y2="10" stroke="#38bdf8" stroke-width="3" />
+                                        <line x1="50" y1="50" x2="10" y2="50" stroke="#38bdf8" stroke-width="3" />
+                                        <path d="M50 50 A 40 40 0 0 0 10 50" stroke="#38bdf8" stroke-width="2" fill="none" />
+                                    </svg>
+                                </div>
+                                <h4 class="text-xl font-semibold mt-4 text-center">Obtuse Angle (>$90^{\\circ}$)</h4>
+                                <p class="text-sm text-gray-600 text-center">An angle that measures more than 90 degrees.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="angle-container">
+                                    <svg viewBox="0 0 100 100" class="absolute inset-0">
+                                        <line x1="10" y1="50" x2="90" y2="50" stroke="#a78bfa" stroke-width="3" />
+                                    </svg>
+                                </div>
+                                <h4 class="text-xl font-semibold mt-4 text-center">Straight Angle ($180^{\\circ}$)</h4>
+                                <p class="text-sm text-gray-600 text-center">An angle that measures exactly 180 degrees, forming a straight line.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50 p-6 rounded-2xl shadow-inner">
+                        <h3 class="text-2xl font-bold text-teal-800 mb-4">Triangles & Types of Triangles</h3>
+                        <p class="text-lg text-gray-700">A triangle is a shape with three straight sides and three angles.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-6">
+                            <div class="flex flex-col items-center">
+                                <svg width="150" height="150" viewBox="0 0 100 100" class="mb-4">
+                                    <polygon points="50,10 90,90 10,90" stroke="#14b8a6" stroke-width="4" fill="#ccfbf1" />
+                                </svg>
+                                <h4 class="text-xl font-semibold text-center">Equilateral</h4>
+                                <p class="text-sm text-gray-600 text-center">All three sides and all three angles are equal.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <svg width="150" height="150" viewBox="0 0 100 100" class="mb-4">
+                                    <polygon points="50,10 90,70 10,70" stroke="#f43f5e" stroke-width="4" fill="#fecdd3" />
+                                </svg>
+                                <h4 class="text-xl font-semibold text-center">Isosceles</h4>
+                                <p class="text-sm text-gray-600 text-center">Two sides and their opposite angles are equal.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <svg width="150" height="150" viewBox="0 0 100 100" class="mb-4">
+                                    <polygon points="50,10 90,80 20,90" stroke="#a855f7" stroke-width="4" fill="#f3e8ff" />
+                                </svg>
+                                <h4 class="text-xl font-semibold text-center">Scalene</h4>
+                                <p class="text-sm text-gray-600 text-center">All three sides and all three angles are different.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `,
+            algebra: `
+                <section id="algebra" class="card page-content">
+                    <h2 class="section-header">Introduction to Algebra</h2>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-4">Learn with a video!</h3>
+                        <div class="flex justify-center">
+                            <iframe class="w-full md:w-3/4 lg:w-1/2 h-64 md:h-96 rounded-lg shadow-lg" src="https://www.youtube.com/embed/MVG6t0N3n9o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <p class="text-center text-lg text-gray-600 mb-6">Algebra is like a puzzle! You use letters (variables) to represent numbers and solve for their value.</p>
+                    <div class="bg-indigo-50 p-6 rounded-2xl shadow-inner text-lg leading-relaxed">
+                        <p class="mb-4">Think of an equation like a balanced scale. Whatever you do to one side, you must do to the other to keep it balanced.</p>
+                        <p class="font-semibold mb-2">Example: Find the value of $x$ in the equation $x + 5 = 12$.</p>
+                        <ol class="list-decimal list-inside space-y-2">
+                            <li>The goal is to get $x$ by itself.</li>
+                            <li>To remove the "5" from the left side, we do the opposite of addition, which is subtraction.</li>
+                            <li>Subtract 5 from both sides of the equation: $(x + 5) - 5 = 12 - 5$.</li>
+                            <li>This simplifies to $x = 7$.</li>
+                            <li>You can check your answer by plugging it back in: $7 + 5 = 12$. It works!</li>
+                        </ol>
+                    </div>
+                </section>
+            `,
+        };
+
+        const contentContainer = document.getElementById('content-container');
+        let quizMultiplicationAnswer = 0;
+        let quizDivisionAnswer = 0;
+        
+        // Game variables
+        let gameScore = 0;
+        let gameTime = 60;
+        let gameInterval;
+        let gameQuestionEl;
+        let gameAnswerEl;
+        let gameFeedbackEl;
+
+        // Render the initial home page
+        renderPage('home');
+
+        // --- Core Functions ---
+        function renderPage(pageName) {
+            contentContainer.innerHTML = ''; // Clear old content
+            contentContainer.innerHTML = pages[pageName]; // Inject new content
+            if (pageName === 'multiplication') {
+                startMultiplicationQuiz();
+            } else if (pageName === 'division') {
+                startDivisionQuiz();
+            } else if (pageName === 'multiplicationGame') {
+                gameQuestionEl = document.getElementById('game-question');
+                gameAnswerEl = document.getElementById('game-answer');
+                gameFeedbackEl = document.getElementById('game-feedback');
+                gameAnswerEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') checkGameAnswer();
+                });
+            }
+        }
+
+        // --- Multiplication Functions ---
+        function generateMultiplicationTable() {
+            const input = document.getElementById('multiplication-input').value;
+            const output = document.getElementById('multiplication-output');
+            output.innerHTML = '';
+            if (input === '' || isNaN(input)) {
+                output.innerHTML = '<span class="text-red-500">Please enter a valid number.</span>';
+                return;
+            }
+            const num = parseInt(input);
+            let tableHTML = `<h3 class="text-2xl font-bold mb-4">Table for ${num}</h3>`;
+            for (let i = 1; i <= 12; i++) {
+                tableHTML += `<p>${num} × ${i} = ${num * i}</p>`;
+            }
+            output.innerHTML = tableHTML;
+        }
+
+        function startMultiplicationQuiz() {
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            quizMultiplicationAnswer = num1 * num2;
+            document.getElementById('quiz-question').innerText = `What is ${num1} × ${num2}?`;
+            document.getElementById('quiz-answer').value = '';
+            document.getElementById('quiz-feedback').innerText = '';
+        }
+
+        function checkMultiplicationAnswer() {
+            const userAnswer = parseInt(document.getElementById('quiz-answer').value);
+            const feedback = document.getElementById('quiz-feedback');
+            if (userAnswer === quizMultiplicationAnswer) {
+                feedback.innerText = 'Correct! Great job!';
+                feedback.classList.remove('text-red-500');
+                feedback.classList.add('text-green-500');
+                setTimeout(startMultiplicationQuiz, 1500); // New question after 1.5s
+            } else {
+                feedback.innerText = 'Incorrect, try again.';
+                feedback.classList.remove('text-green-500');
+                feedback.classList.add('text-red-500');
+            }
+        }
+        
+        // --- Multiplication Game Functions ---
+        function startGame() {
+            gameScore = 0;
+            gameTime = 60;
+            document.getElementById('game-score').innerText = gameScore;
+            document.getElementById('game-timer').innerText = gameTime;
+            document.getElementById('start-game-btn').style.display = 'none';
+            gameAnswerEl.focus();
+            
+            generateGameQuestion();
+            gameInterval = setInterval(updateGameTimer, 1000);
+        }
+
+        function generateGameQuestion() {
+            const num1 = Math.floor(Math.random() * 12) + 1;
+            const num2 = Math.floor(Math.random() * 12) + 1;
+            quizMultiplicationAnswer = num1 * num2;
+            gameQuestionEl.innerText = `${num1} × ${num2} = ?`;
+            gameAnswerEl.value = '';
+            gameFeedbackEl.innerText = '';
+        }
+
+        function checkGameAnswer() {
+            const userAnswer = parseInt(gameAnswerEl.value);
+            if (userAnswer === quizMultiplicationAnswer) {
+                gameScore++;
+                document.getElementById('game-score').innerText = gameScore;
+                gameFeedbackEl.innerText = 'Correct!';
+                gameFeedbackEl.classList.remove('text-red-500');
+                gameFeedbackEl.classList.add('text-green-500');
+                generateGameQuestion();
+            } else {
+                gameFeedbackEl.innerText = 'Incorrect, try again.';
+                gameFeedbackEl.classList.remove('text-green-500');
+                gameFeedbackEl.classList.add('text-red-500');
+            }
+        }
+
+        function updateGameTimer() {
+            gameTime--;
+            document.getElementById('game-timer').innerText = gameTime;
+            if (gameTime <= 0) {
+                clearInterval(gameInterval);
+                gameQuestionEl.innerText = 'Game Over!';
+                gameFeedbackEl.innerText = `Final Score: ${gameScore}`;
+                gameAnswerEl.value = '';
+                gameAnswerEl.disabled = true;
+                document.getElementById('start-game-btn').style.display = 'block';
+            }
+        }
+
+        // --- Division Functions ---
+        function performDivision() {
+            const numerator = document.getElementById('numerator-input').value;
+            const denominator = document.getElementById('denominator-input').value;
+            const output = document.getElementById('division-output');
+
+            if (numerator === '' || denominator === '' || isNaN(numerator) || isNaN(denominator)) {
+                output.innerHTML = '<span class="text-red-500">Please enter valid numbers for both fields.</span>';
+                return;
+            }
+            const num1 = parseFloat(numerator);
+            const num2 = parseFloat(denominator);
+            if (num2 === 0) {
+                output.innerHTML = '<span class="text-red-500">Cannot divide by zero.</span>';
+                return;
+            }
+            const result = num1 / num2;
+            output.innerHTML = `Result: <span class="text-green-600 font-bold">${result}</span>`;
+        }
+
+        function startDivisionQuiz() {
+            const num1 = Math.floor(Math.random() * 100) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            const result = Math.round(num1 / num2);
+            quizDivisionAnswer = result;
+            document.getElementById('div-quiz-question').innerText = `What is ${num1} ÷ ${num2} (round to the nearest whole number)?`;
+            document.getElementById('div-quiz-answer').value = '';
+            document.getElementById('div-quiz-feedback').innerText = '';
+        }
+
+        function checkDivisionAnswer() {
+            const userAnswer = parseInt(document.getElementById('div-quiz-answer').value);
+            const feedback = document.getElementById('div-quiz-feedback');
+            if (userAnswer === quizDivisionAnswer) {
+                feedback.innerText = 'Correct! Fantastic!';
+                feedback.classList.remove('text-red-500');
+                feedback.classList.add('text-green-500');
+                setTimeout(startDivisionQuiz, 1500); // New question after 1.5s
+            } else {
+                feedback.innerText = 'Incorrect, try again.';
+                feedback.classList.remove('text-green-500');
+                feedback.classList.add('text-red-500');
+            }
+        }
+        
+        // --- Order of Operations Functions ---
+        const steps = [
+            'Start with the original equation: $10 + (2 \\times 3^2 - 4) \\div 2$',
+            'First, solve inside the Parentheses: $3^2$',
+            '$3^2 = 9$. Now the equation is: $10 + (2 \\times 9 - 4) \\div 2$',
+            'Next, inside the parentheses, do Multiplication: $2 \\times 9$',
+            '$2 \\times 9 = 18$. The equation is: $10 + (18 - 4) \\div 2$',
+            'Inside the parentheses, do Subtraction: $18 - 4$',
+            '$18 - 4 = 14$. The equation is now: $10 + 14 \\div 2$',
+            'Now, we do the Division outside the parentheses: $14 \\div 2$',
+            '$14 \\div 2 = 7$. The equation is: $10 + 7$',
+            'Finally, perform Addition: $10 + 7$',
+            'The final answer is: $17$'
+        ];
+        let currentStep = 0;
+        
+        function nextStep() {
+            const orderOfOpsOutput = document.getElementById('order-of-ops-steps');
+            if (currentStep < steps.length) {
+                orderOfOpsOutput.innerHTML += `<p class="p-2 bg-gray-50 rounded-lg shadow-sm">${steps[currentStep]}</p>`;
+                currentStep++;
+            } else {
+                orderOfOpsOutput.innerHTML += `<p class="p-2 bg-yellow-100 rounded-lg shadow-sm text-yellow-800 font-bold">You've reached the end!</p>`;
+            }
+        }
+        
+        function resetSteps() {
+            currentStep = 0;
+            document.getElementById('order-of-ops-steps').innerHTML = '';
+        }
+
+    </script>
+</body>
+</html>
